@@ -1,0 +1,5 @@
+/* Full screen: black, with the canvas as large as fits. */
+[data-p5py-black]{background:#000!important;color:#fff;color-scheme:dark}
+[data-p5py-black]::before{content:"";position:fixed;inset:0;z-index:-1;background:#000;pointer-events:none}
+[data-p5py-on] body{display:flow-root;margin:0!important;padding:var(--p5py-top) 0 0!important;text-align:center}
+canvas[data-p5py-full]{display:block!important;width:var(--p5py-w)!important;height:var(--p5py-h)!important;max-width:none!important;max-height:none!important;margin:0 auto!important}

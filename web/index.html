@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>p5.py</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./editor.css">
+<meta name="theme-color" content="#121316">
+<script>{ // before anything is drawn
+  let t, lang; try { lang = localStorage.getItem("p5.py.lang"); t = localStorage.getItem("p5.py.theme"); } catch { /* storage is blocked */ }
+  document.documentElement.dataset.theme = { dark: "graphite", light: "daylight" }[t] ?? t ?? (matchMedia("(prefers-color-scheme: light)").matches ? "daylight" : "graphite");
+  document.documentElement.lang = lang === "zh-Hant" ? lang : "en";
+}</script>
+</head>
+<body>
+<svg hidden>
+  <defs fill="none">
+    <symbol id="i-files" viewBox="0 0 24 24"><path d="M8 6V3h8l4 4v11h-5M16 3v4h4M4 7h7l4 4v10H4zM11 7v4h4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 14h18"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM12 4v16"/></symbol>
+    <symbol id="i-publish" viewBox="0 0 24 24"><path d="M12 20V10M8 13.5l4-4 4 4M7.5 17H6.5a4 4 0 0 1-.6-7.95 6 6 0 0 1 11.7-1.05A4.5 4.5 0 0 1 17.5 17h-1"/></symbol>
+    <symbol id="i-samples" viewBox="0 0 24 24"><path d="M4 4.5h6.5v6.5H4zM13.5 13.5H20V20h-6.5zM4 13.5h6.5V20H4zM16.75 3.5l1.1 2.6 2.65 1.15-2.65 1.15-1.1 2.6-1.1-2.6-2.65-1.15 2.65-1.15z"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-unfull" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.5 0 2-1 1.7-2.1-.4-1.4.4-2.4 1.8-2.4H17.5a3 3 0 0 0 3-3C20.5 7.5 16.7 3.5 12 3.5z"/><path d="M7.5 12h.01M9.5 8h.01M14 7.5h.01M17 10.5h.01" stroke-width="2.4"/></symbol>
+    <symbol id="i-language" viewBox="0 0 24 24"><path d="M3 6h11M8.5 3.5V6M12 6c-1 4-4.5 7.5-8.5 9M5.5 9c1.2 2.5 3.5 4.5 6 5.5M12.5 20.5l4.25-10 4.25 10M14 17h5.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 20H5V3h9l4 4v5M14 3v4h4M18 15v6M15 18h6"/></symbol>
+    <symbol id="i-newdir" viewBox="0 0 24 24"><path d="M11 19H3V5h6l2 3h10v5M18 14v7M14.5 17.5h7"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 14V3M7.5 7.5 12 3l4.5 4.5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M10 19H3V5h6l2 3h10v4M17 21v-7M13.5 17.5 17 14l3.5 3.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="M4 6h16M4 11h9M4 16h6M15 14l5 5M20 14l-5 5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  </defs>
+</svg>
+
+<header id="title">
+  <span class="app">p5<b>.py</b></span>
+  <button id="center" aria-haspopup="dialog"><svg><use href="#i-search"/></svg><span></span></button>
+  <span class="layout">
+    <button data-cmd="split" data-en="Toggle Preview" data-zh="切換預覽"><svg><use href="#i-split"/></svg></button>
+    <button data-cmd="panel" data-en="Toggle Panel" data-zh="切換面板" data-key="Ctrl+J"><svg><use href="#i-panel"/></svg></button>
+  </span>
+</header>
+
+<nav id="activity" data-en="Activity bar" data-zh="活動列">
+  <button data-cmd="sidebar" data-en="Explorer" data-zh="檔案總管" data-key="Ctrl+B"><svg><use href="#i-files"/></svg></button>
+  <button data-cmd="palette" data-en="Command palette" data-zh="命令選擇區" data-key="F1"><svg><use href="#i-search"/></svg></button>
+  <button data-cmd="language" class="end" data-en="切換為中文" data-zh="Switch to English"><svg><use href="#i-language"/></svg></button>
+  <button data-cmd="theme" data-en="Color Theme" data-zh="佈景主題"><svg><use href="#i-theme"/></svg></button>
+</nav>
+
+<aside id="side" data-en="Explorer" data-zh="檔案總管">
+  <div class="section"><h2 data-text data-en="Explorer" data-zh="檔案總管"></h2><button data-cmd="new" data-en="New File" data-zh="新增檔案"><svg><use href="#i-new"/></svg></button><button data-cmd="newFolder" data-en="New Folder" data-zh="新增資料夾"><svg><use href="#i-newdir"/></svg></button><button data-cmd="importFiles" data-en="Import Files" data-zh="匯入檔案（可複選）"><svg><use href="#i-import"/></svg></button><button data-cmd="importFolder" data-en="Import Folder" data-zh="匯入資料夾"><svg><use href="#i-folder"/></svg></button><button data-cmd="samples" data-en="Load Samples" data-zh="載入範例"><svg><use href="#i-samples"/></svg></button><button data-cmd="saveAll" data-en="Download All Files" data-zh="打包下載全部檔案" data-key=".zip"><svg><use href="#i-save"/></svg></button></div>
+  <ul id="files"></ul>
+</aside>
+
+<main id="work">
+  <section id="left" class="group" data-en="Python editor" data-zh="Python 編輯區">
+    <div class="tabs"><div id="tabs"></div><button data-cmd="run" data-en="Run Again" data-zh="重新執行" data-key="Ctrl+Enter"><svg><use href="#i-play"/></svg></button></div>
+    <div class="crumbs" id="crumbs"></div>
+    <div id="py"></div>
+    <div id="empty" hidden><p data-text data-en="No file is open" data-zh="沒有開啟的檔案"></p><button data-cmd="new" data-text data-en="New File" data-zh="新增檔案"></button><button data-cmd="importFiles" data-text data-en="Import Files" data-zh="匯入檔案"></button><button data-cmd="importFolder" data-text data-en="Import Folder" data-zh="匯入資料夾"></button><button data-cmd="samples" data-text data-en="Load Samples" data-zh="載入範例"></button></div>
+  </section>
+  <div class="sash v" data-size="--right" role="separator" aria-orientation="vertical" data-en="Resize the preview" data-zh="調整預覽寬度" tabindex="0"></div>
+  <section id="right">
+    <div class="group" id="out" data-en="Preview" data-zh="預覽" role="region">
+      <div class="tabs"><div><div class="tab on"><span class="name"><i class="ic web"><svg><use href="#i-split"/></svg></i><span data-text data-en="Preview" data-zh="預覽"></span></span></div></div><button data-cmd="publish" class="plain" data-en="Publish as a Web Page (.zip)" data-zh="發佈成網頁 (.zip)"><svg><use href="#i-publish"/></svg></button><button data-cmd="full" class="plain" data-en="Full Screen" data-zh="全螢幕" data-key="Ctrl+Shift+Enter"><svg><use href="#i-full"/></svg></button></div>
+      <div id="stage"><iframe id="view" sandbox="allow-scripts" allow="accelerometer *; gyroscope *; magnetometer *" data-en="Program output" data-zh="執行結果"></iframe></div>
+      <button data-cmd="full" id="unfull" data-en="Exit Full Screen" data-zh="結束全螢幕" data-key="Esc"><svg><use href="#i-unfull"/></svg></button>
+    </div>
+  </section>
+</main>
+
+<section id="panel" data-en="Panel" data-zh="面板">
+  <div class="sash h" data-size="--panel" role="separator" aria-orientation="horizontal" data-en="Resize the panel" data-zh="調整面板高度" tabindex="0"></div>
+  <div class="ptabs">
+    <div role="tablist" data-en="Panel" data-zh="面板">
+      <button role="tab" id="t-problems" aria-controls="problems"><span data-text data-en="Problems" data-zh="問題"></span><b id="count" hidden></b></button>
+      <button role="tab" id="t-log" aria-controls="log" data-text data-en="Console" data-zh="主控台"></button>
+    </div>
+    <button data-cmd="clear" data-en="Clear Console" data-zh="清除主控台"><svg><use href="#i-clear"/></svg></button>
+    <button data-cmd="panel" data-en="Close Panel" data-zh="關閉面板" data-key="Ctrl+J"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div id="problems" role="tabpanel" aria-labelledby="t-problems"></div>
+  <div id="log" role="tabpanel" aria-labelledby="t-log" tabindex="0"></div>
+</section>
+
+<footer id="status">
+  <button data-cmd="problems" data-en="Show Problems" data-zh="顯示問題"><svg><use href="#i-error"/></svg><span id="errors">0</span></button>
+  <span id="state" role="status" data-text data-en="Loading" data-zh="載入中"></span>
+  <button id="pos" data-cmd="goto" data-en="Go to Line" data-zh="移至行"></button>
+  <span class="wide" data-text data-en="Spaces: 4" data-zh="空格: 4"></span><span class="wide">UTF-8</span><span>Python</span>
+</footer>
+
+<input type="file" id="pick-files" multiple accept=".py,text/x-python" hidden>
+<input type="file" id="pick-folder" multiple webkitdirectory hidden>
+<div id="note" role="status"></div>
+<div id="menu" role="menu" hidden></div>
+<div id="ghost" hidden></div>
+<div id="drop" hidden></div>
+<dialog id="quick" data-en="Command palette" data-zh="命令選擇區">
+  <input id="q" role="combobox" aria-expanded="true" aria-controls="qlist" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+  <ul id="qlist" role="listbox"></ul>
+</dialog>
+<script>
+/** The fixed texts, in English or Chinese; editor.src.js has the others. */
+function pageLanguage(lang) {
+  document.documentElement.lang = lang; const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  for (const e of document.querySelectorAll("[data-en]")) {
+    const s = lang === "en" ? e.dataset.en : e.dataset.zh, key = e.dataset.key && (mac ? e.dataset.key.replace("Ctrl+", "⌘").replace("Shift+", "⇧") : e.dataset.key);
+    if (e.matches("[data-text]")) { e.textContent = s; continue; }
+    e.setAttribute("aria-label", s); if (e.matches("button")) e.title = key ? `${s} (${key})` : s;
+  }
+}
+pageLanguage(document.documentElement.lang);
+</script>
+<script src="./editor.js"></script>
+</body>
+</html>

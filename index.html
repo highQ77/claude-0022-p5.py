@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>p5.py</title>
+<link rel="icon" href="data:,">
+<link rel="prefetch" href="web/editor.js">
+<noscript><meta http-equiv="refresh" content="2;url=web/index.html"></noscript>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--shell, #121316); }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  a { position: fixed; inset: 0; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; }
+</style>
+</head>
+<body>
+<canvas></canvas>
+<a href="web/index.html" aria-label="Open p5.py"></a>
+<script>
+// Two seconds of dots that drift, gather into the name, and fade into the editor's background.
+// A click or a key goes there at once.
+{
+  const LENGTH = 2000, NEXT = "web/index.html";
+  // background, text and accent of the editor's themes, as in web/editor.css
+  const themes = {
+    graphite: ["#121316", "#dcdee5", "#ff6b95"],
+    daylight: ["#eceef2", "#23252c", "#c80f4c"],
+    abyss: ["#07111c", "#d3e1ee", "#4cc9f0"],
+    jade: ["#0a1310", "#d6e4dc", "#5fd6a0"],
+    dusk: ["#150e1f", "#e6ddf2", "#ffb454"],
+    paper: ["#e6decd", "#382d24", "#a8321c"],
+    contrast: ["#000000", "#ffffff", "#ffd60a"]
+  };
+  let id; try { id = localStorage.getItem("p5.py.theme"); } catch { /* storage is blocked */ }
+  const [shell, fg, accent] = themes[id] ?? themes[matchMedia("(prefers-color-scheme: light)").matches ? "daylight" : "graphite"];
+  document.documentElement.style.setProperty("--shell", shell); document.documentElement.style.setProperty("--accent", accent);
+
+  let left = false;
+  const go = () => { if (!left) { left = true; location.replace(NEXT); } }; // replace: Back must not play it again
+  setTimeout(go, LENGTH);
+  document.querySelector("a").onclick = e => { e.preventDefault(); go(); };
+  addEventListener("keydown", e => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== "Tab") go(); });
+
+  const canvas = document.querySelector("canvas"), g = canvas.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const W = innerWidth, H = innerHeight, scale = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = W * scale; canvas.height = H * scale; g.scale(scale, scale);
+
+  // Where the letters are: draw the name out of sight and pick points on it.
+  const size = Math.min(W / 3.6, H / 2.4, 260), font = `700 ${size}px system-ui, sans-serif`;
+  const word = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); word.canvas.width = W; word.canvas.height = H;
+  word.font = g.font = font; const first = word.measureText("p5").width, x0 = (W - word.measureText("p5.py").width) / 2, y0 = H / 2 + size * .26;
+  word.fillText("p5.py", x0, y0);
+  const ink = word.getImageData(0, 0, W, H).data, spots = [], gap = Math.max(3, Math.round(size / 52));
+  for (let y = 0; y < H; y += gap) for (let x = 0; x < W; x += gap) if (ink[(y * W + x) * 4 + 3] > 128) spots.push([x, y]);
+
+  const reach = Math.hypot(W, H) / 2;
+  const dots = spots.map(([x, y]) => {
+    const a = Math.random() * 6.283, r = reach * (.15 + .85 * Math.sqrt(Math.random()));
+    return { x, y, a, r, turn: 1.2 + Math.random() * 1.6, late: .1 + .25 * (x - x0) / (W - 2 * x0) + Math.random() * .12, color: x < x0 + first ? fg : accent, size: gap * (.32 + Math.random() * .2) };
+  });
+  const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 4, began = performance.now();
+  const drawName = alpha => { g.globalAlpha = alpha; g.fillStyle = fg; g.fillText("p5", x0, y0); g.fillStyle = accent; g.fillText(".py", x0 + first, y0); };
+  function frame(now) {
+    const t = Math.max(0, (now - began) / LENGTH);
+    g.globalAlpha = 1; g.fillStyle = shell; g.fillRect(0, 0, W, H);
+    const out = Math.min(1, Math.max(0, (t - .86) / .13)), solid = still ? 1 : Math.min(1, Math.max(0, (t - .6) / .14));
+    if (solid < 1) for (const d of dots) {
+      const k = ease((t - d.late) / .42), a = d.a + d.turn * (t + k), r = d.r * (1 - k); // a spiral that closes on the letter
+      g.globalAlpha = Math.min(1, t * 7) * (.35 + .65 * k) * (1 - solid); g.fillStyle = d.color;
+      g.beginPath(); g.arc(d.x * k + W / 2 * (1 - k) + Math.cos(a) * r, d.y * k + H / 2 * (1 - k) + Math.sin(a) * r, d.size * (1 + (1 - k) * .8), 0, 6.283); g.fill();
+    }
+    if (solid) drawName(solid * (1 - out));
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

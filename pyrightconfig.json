@@ -1,0 +1,9 @@
+{
+  "include": ["examples", "web/samples", "test/types"],
+  "exclude": ["**/dist", "**/node_modules"],
+  "stubPath": "typings",
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "standard",
+  "reportUnusedCoroutine": false,
+  "reportMissingModuleSource": false
+}

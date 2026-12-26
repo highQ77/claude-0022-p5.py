@@ -1,0 +1,11 @@
+mag 5 4 8 -3
+random True
+map 50 ['1', '2'] 5
+python 3 2 None 2
+size 200 100 [255, 0, 0, 255] 7
+color 255 center 3.14
+vector 1 True 1
+dict 1 2
+ready 3
+mouse 30 40 True
+key a

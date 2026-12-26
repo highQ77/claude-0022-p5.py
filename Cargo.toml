@@ -1,0 +1,19 @@
+[package]
+name = "py2js"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ruff_python_ast = "0.0.25"
+ruff_python_parser = "0.0.25"
+ruff_text_size = "0.0.25"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

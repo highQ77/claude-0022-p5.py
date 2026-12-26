@@ -1,0 +1,6 @@
+loaded 0.1 True
+failed loadSound: cannot loa
+silent True 1024
+ready
+heard True
+ended False
